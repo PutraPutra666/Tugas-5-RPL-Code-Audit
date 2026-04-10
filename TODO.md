@@ -1,0 +1,1 @@
+- [x] Step 1: Install Git using winget (sudah terinstall per winget, tapi PATH belum update)

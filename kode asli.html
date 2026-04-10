@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>Tugas</title></head>
+<body>
+    <input type="file" id="i">
+    <canvas id="c"></canvas>
+    <script>
+        // Fungsi untuk memproses
+        document.getElementById('i').onchange = function(e) {
+            var f = e.target.files[0];
+            var r = new FileReader();
+            r.onload = function(ev) {
+                var img = new Image();
+                img.onload = function() {
+                    var canv = document.getElementById('c');
+                    var ctx = canv.getContext('2d');
+                    canv.width = img.width;
+                    canv.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Ambil data
+                    var d = ctx.getImageData(0, 0, canv.width, canv.height);
+                    for (var i = 0; i < d.data.length; i += 4) {
+                        // Rumus grayscale
+                        var g = (d.data[i] + d.data[i+1] + d.data[i+2]) / 3;
+                        d.data[i] = g;
+                        d.data[i+1] = g;
+                        d.data[i+2] = g;
+                    }
+                    ctx.putImageData(d, 0, 0);
+                }
+                img.src = ev.target.result;
+            }
+            r.readAsDataURL(f);
+        }
+    </script>
+</body>
+</html>

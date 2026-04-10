@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Image Grayscale Processor - Clean Code</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; text-align: center; }
+        #canvasOutput { margin-top: 20px; border: 1px solid #ccc; max-width: 100%; }
+    </style>
+</head>
+<body>
+    <h2>Pengolah Gambar Grayscale</h2>
+    <input type="file" id="imageInput" accept="image/*">
+    <br>
+    <canvas id="canvasOutput"></canvas>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const canvas = document.getElementById('canvasOutput');
+        const ctx = canvas.getContext('2d');
+
+        imageInput.addEventListener('change', handleImageUpload);
+
+        /**
+         * Mengelola alur input gambar
+         */
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => processImage(e.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * Memuat gambar ke dalam canvas
+         */
+        function processImage(imageSrc) {
+            const img = new Image();
+            img.onload = () => {
+                setupCanvas(img);
+                applyGrayscaleFilter();
+            };
+            img.src = imageSrc;
+        }
+
+        function setupCanvas(img) {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+        }
+
+        /**
+         * Menerapkan logika pengolahan grayscale pada pixel
+         */
+        function applyGrayscaleFilter() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+
+            for (let i = 0; i < pixels.length; i += 4) {
+                const red = pixels[i];
+                const green = pixels[i + 1];
+                const blue = pixels[i + 2];
+
+                // Menggunakan rumus Luminosity agar hasil lebih akurat secara visual
+                const grayscale = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = grayscale;
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+        }
+    </script>
+</body>
+</html>
